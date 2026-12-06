@@ -1,18 +1,19 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
-
+import questionnaire as q
 
 
 
 def handle_signup():
     
     
-    username = username_entry.get()
-    password = password_entry.get()
+    username = new_user_entry.get()
+    password = new_password_entry.get()
 
     if username and password:
-        messagebox.showinfo("Success!", f"Account created for {new_user_entry}!")
+        messagebox.showinfo("Success!", f"Account created for {username}!")
+        q.open_questionnaire()
     else:
         messagebox.showwarning("Input failed", f"Please fill out all fields.")
 
