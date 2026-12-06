@@ -1,4 +1,4 @@
-def open_questionnaire():
+def open_questionnaire(parent=None, on_submit=None):
 
     import tkinter as tk
     from tkinter import ttk
@@ -7,7 +7,10 @@ def open_questionnaire():
     BOTTOM_MARGIN = 100
 
 
-    root = tk.Tk()
+    root = tk.Toplevel(parent) if parent is not None else tk.Tk()
+    if parent is not None:
+        root.transient(parent)
+        root.grab_set()
 
     root.title("Mobile App")
 
@@ -316,7 +319,19 @@ def open_questionnaire():
                 #Possible break
                 question6, question7, question8, question9, question10]
 
-    question_responces = []
+    question_responses = {}
+    response_keys = [
+        "Age",
+        "Gender",
+        "Age periods started",
+        "Currently menstruating",
+        "Cycle regularity",
+        "Cycle length",
+        "Flow length",
+        "Flow heaviness",
+        "Symptoms",
+        "Missed work or school",
+    ]
 
     # --- Configure grid ---
     # Outer rows/columns have fixed size (the margin)
@@ -355,30 +370,44 @@ def open_questionnaire():
     index = 0
     current_frame = intro_frame
 
-    def change_frame(event):
+    def start_questions():
         nonlocal index, current_frame
+        current_frame.destroy()
+        intro_btn.grid_forget()
+        index = 0
+        current_frame = question_frames[index]()
+        submit_btn.grid_forget()
+        next_btn.grid(row=2, column=1, sticky="se", padx=0, pady=20)
 
-        if current_frame is not intro_frame:
-            answer = current_frame.answer
-            response = answer() if callable(answer) else answer.get()
-            question_responces.append(response)
+    def collect_current_answer():
+        answer = current_frame.answer
+        response = answer() if callable(answer) else answer.get()
+        question_responses[response_keys[index]] = response
+
+    def advance_question():
+        nonlocal index, current_frame
+        collect_current_answer()
 
         current_frame.destroy()
-        intro_btn.grid_forget()     
-
         if index < len(question_frames) - 1:
-            current_frame = question_frames[index]()
             index += 1
-        else:
             current_frame = question_frames[index]()
-            next_btn.grid_forget()
-            submit_btn.grid(row=2, column=1, sticky="s", padx=0, pady=20)
-            print(question_responces)
-        
+            if index == len(question_frames) - 1:
+                next_btn.grid_forget()
+                submit_btn.grid(row=2, column=1, sticky="s", padx=0, pady=20)
+            else:
+                submit_btn.grid_forget()
+                next_btn.grid(row=2, column=1, sticky="se", padx=0, pady=20)
+            return
+
+        if on_submit is not None:
+            on_submit(dict(question_responses))
+        root.destroy()
 
     intro_frame.bind("<Configure>", update_wrap)
-    intro_btn.bind("<Button-1>", change_frame)
+    intro_btn.config(command=start_questions)
+    next_btn.config(command=advance_question)
+    submit_btn.config(command=advance_question)
 
-    next_btn.bind("<Button-1>", change_frame)
-
-    root.mainloop()
+    if parent is None:
+        root.mainloop()

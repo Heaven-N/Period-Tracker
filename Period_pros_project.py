@@ -2,6 +2,9 @@ import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
 import questionnaire as q
+import period_input
+import user_info
+import user_results
 
 
 
@@ -13,7 +16,10 @@ def handle_signup():
 
     if username and password:
         messagebox.showinfo("Success!", f"Account created for {username}!")
-        q.open_questionnaire()
+        q.open_questionnaire(
+            parent=root,
+            on_submit=lambda answers: open_dashboard(username, answers),
+        )
     else:
         messagebox.showwarning("Input failed", f"Please fill out all fields.")
 
@@ -24,6 +30,12 @@ root.title("Mobile App")
 
 def show_frames(frame):
     frame.tkraise()
+
+def open_dashboard(account_name="", questionnaire_answers=None):
+    update_profile(account_name, questionnaire_answers)
+    welcome_user.config(text=f"Welcome, {account_name}!" if account_name else "Welcome back!")
+    notebook.select(0)
+    show_frames(logged_frame)
 
 welcome_frame = tk.Frame(root, bg="lightpink")
 logged_frame = tk.Frame(root, bg="lightblue")
@@ -56,7 +68,7 @@ password_entry.pack(fill="x", padx=20, pady=10)
 login_btn = ttk.Button(
     welcome_frame,
     text="Login",
-    command= lambda: show_frames(logged_frame)
+    command= lambda: open_dashboard(username_entry.get())
 )
 login_btn.pack(fill="x", padx=20, pady=20)
 
@@ -113,6 +125,13 @@ welcome_user = tk.Label(
     bg="lightblue"
 )
 welcome_user.pack()
+
+notebook = ttk.Notebook(logged_frame)
+notebook.pack(fill="both", expand=True, padx=6, pady=4)
+
+_profile_page, update_profile = user_info.build_tab(notebook)
+period_input.build_tab(notebook)
+_results_page, update_results = user_results.build_tab(notebook)
 
 logout_btn = tk.Button(
     logged_frame,
