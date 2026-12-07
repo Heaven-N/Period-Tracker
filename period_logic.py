@@ -5,23 +5,25 @@ from datetime import datetime, date, timedelta
 # Function: Validate period start date
 def validate_date(period_start):
     # Try to convert the user's text into a date
+
+    # Remove any unneeded spaces from the user's input
+    period_start = period_start.strip()
+
     try:
         # Convert string into a date using YYYY-MM-DD format
         start_date = datetime.strptime(period_start, "%Y-%m-%d").date()
 
-        # Check if the entered date is in the future
-        if start_date > date.today():
+    # Catch invalid dates or incorrect date formats
+    except ValueError:
+        raise ValueError("Please enter valid date (YYYY-MM-DD): ")
 
+    # Check if the entered date is in the future
+    if start_date > date.today():
             # Raise an error: Past period can't start in the future
             raise ValueError("Period start date cannot be in the future")
         
         # Return the valid date
-        return start_date
-        
-    # Catch errors caused by an invalid date or format
-    except ValueError:
-        # Check whether the date could be converted successfully or (if unsuccessful) tell the user to enter a valid date
-        raise ValueError("Please enter a valid period start date that does not take place in the future")
+    return start_date
     
 # Function: Validate cycle length
 def validate_cycleLength(cycle_length):
@@ -29,7 +31,7 @@ def validate_cycleLength(cycle_length):
     try:
         cycle_length = int(cycle_length)
 
-    except:
+    except ValueError:
         # Error message if cycle length is not a whole number
         raise ValueError("Cycle length must be a whole numeric number")
     
@@ -45,8 +47,12 @@ def predict_nextPeriod(period_start, cycle_length):
     start_date = validate_date(period_start)
     cycle_length = validate_cycleLength(cycle_length)
 
-    # calculate next period
-    next_period = start_date + timedelta(days = cycle_length)
+    try:
+        # Calculate next period
+        next_period = start_date + timedelta(days = cycle_length)
+
+    except OverflowError:
+        raise ValueError("Cycle length is too large")
     return next_period
 
 # Function: Collect user input
@@ -66,6 +72,14 @@ def collect_userInput():
             # Display error
             print("Error: ", error)
             print("Please re-enter values")
+
+def calculate_daysRemaining(next_period):
+    # Get today's date
+    today = date.today()
+
+    # Subtract today's date from the estimated next period
+    difference = next_period - today
+    return difference.days
 
 if __name__ == "__main__":
     print("===== Welcome to the Period Pros Period Tracker =====")
