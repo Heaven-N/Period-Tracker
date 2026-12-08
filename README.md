@@ -23,4 +23,3 @@ python3 Period_pros_project.py
 
 The current app predicts the next period from one period start date and a cycle length. The Results calendar uses simple display assumptions: five bleeding days, a three-day ovulation window, and a fourteen-day luteal phase. These are estimates for the project display.
 
-The CSV files and `Cycle_Length.ipynb` are not currently read by the running app. Keep them in the main branch only if the group needs them for the project submission or plans to connect the dataset.
