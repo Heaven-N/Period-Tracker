@@ -1,3 +1,6 @@
 __pycache__/
 *.py[cod]
 .DS_Store
+Cycle_Length.ipynb
+FedCycleData071012 (2).csv
+cycle_lengths.csv
