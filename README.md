@@ -4,10 +4,9 @@ A Tkinter period-tracking group project. The app collects questionnaire answers 
 
 ## Run the app
 
-There is no separate compile step. Open Terminal, go to the project folder, and run the app with Python 3:
+Run the command line argument from the folders terminal.
 
 ```bash
-cd ~/Desktop/Period-Tracker
 python3 Period_pros_project.py
 ```
 
